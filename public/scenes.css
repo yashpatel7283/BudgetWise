@@ -1,0 +1,84 @@
+/* scenes.css: "one screen at a time" scrolling.
+   Every section becomes a full-screen scene. As you scroll, the scene you are leaving
+   drifts up, shrinks a little, blurs and fades (like a pane of glass sliding away),
+   while the next scene rises from below, un-blurring and fading in (like focusing a lens).
+   scenes.js turns this on and feeds it two numbers per scene: --enter and --leave (0 to 1).
+   Everything here only applies when <html> has the class "scenes",
+   which scenes.js adds only if the person has NOT asked for reduced motion. */
+
+/* (The gentle "snap to the nearest screen" is done in scenes.js, because the browser's own scroll-snap
+   jumped the page on load when a screen is taller than the window.) */
+
+html.scenes .scene {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* the floating header covers the top of each screen, so push the content below it */
+html.scenes .dash-section { padding: calc(var(--header-h, 140px) + 14px) 0 56px; }
+html.scenes .hero, html.scenes .features, html.scenes .how-it-works, html.scenes .about-home { padding-top: calc(var(--header-h, 84px) + 26px); padding-bottom: 56px; }
+html.scenes .dash { gap: 0; padding-top: 0; }
+
+/* The effect itself. It is only switched on while a scene is actually moving
+   (a blur/opacity on a parent would otherwise flatten the glass cards inside it).
+   The scene's own box never moves or resizes (that would confuse scroll-snapping and #links);
+   only its CONTENT moves, while the whole scene blurs and fades.
+
+   Each scene gets its own "effect" (scenes.js writes data-fx on it). An effect is just a set of numbers:
+     --ix --iy --ir --is   how far the content starts away when ENTERING (across, down, turn, size)
+     --ex --ey --er --es   how far it goes away when LEAVING
+   The formula further down multiplies these by --enter / --leave (0 to 1, set by scenes.js). */
+
+.scene[data-fx="rise"]        { --ix: 0px;    --iy: 120px;  --ir: 0deg;  --is: 0;     --ex: 0px;     --ey: -70px;  --er: 0deg;  --es: 0; }
+.scene[data-fx="drop"]        { --ix: 0px;    --iy: -120px; --ir: 0deg;  --is: 0;     --ex: 0px;     --ey: 70px;   --er: 0deg;  --es: 0; }
+.scene[data-fx="slide-right"] { --ix: 300px;  --iy: 0px;    --ir: 0deg;  --is: 0;     --ex: -200px;  --ey: 0px;    --er: 0deg;  --es: 0; }
+.scene[data-fx="slide-left"]  { --ix: -300px; --iy: 0px;    --ir: 0deg;  --is: 0;     --ex: 200px;   --ey: 0px;    --er: 0deg;  --es: 0; }
+.scene[data-fx="zoom"]        { --ix: 0px;    --iy: 0px;    --ir: 0deg;  --is: -0.2;  --ex: 0px;     --ey: 0px;    --er: 0deg;  --es: 0.15; }
+.scene[data-fx="tilt"]        { --ix: 0px;    --iy: 90px;   --ir: 6deg;  --is: -0.05; --ex: 0px;     --ey: -50px;  --er: -5deg; --es: -0.05; }
+
+/* "converge": the Graphs section itself stays put; its two graph cards do the moving, one from each side */
+.scene[data-fx="converge"] { --ix: 0px; --iy: 0px; --ir: 0deg; --is: 0; --ex: 0px; --ey: 0px; --er: 0deg; --es: 0; }
+html.scenes .scene[data-fx="converge"].in-motion .pies > :first-child {
+  transform: translate3d(calc(var(--enter, 0) * -45vw + var(--leave, 0) * -25vw), 0, 0) rotate(calc(var(--enter, 0) * -4deg));
+}
+html.scenes .scene[data-fx="converge"].in-motion .pies > :last-child {
+  transform: translate3d(calc(var(--enter, 0) * 45vw + var(--leave, 0) * 25vw), 0, 0) rotate(calc(var(--enter, 0) * 4deg));
+}
+
+html.scenes .scene.in-motion {
+  opacity: calc(1 - var(--enter, 0) - var(--leave, 0));
+  filter: blur(calc((var(--enter, 0) + var(--leave, 0)) * 12px));
+  pointer-events: none;
+}
+html.scenes .scene.in-motion > * {
+  transform:
+    translate3d(calc(var(--enter, 0) * var(--ix, 0px) + var(--leave, 0) * var(--ex, 0px)),
+                calc(var(--enter, 0) * var(--iy, 120px) + var(--leave, 0) * var(--ey, -70px)), 0)
+    rotate(calc(var(--enter, 0) * var(--ir, 0deg) + var(--leave, 0) * var(--er, 0deg)))
+    scale(calc(1 + var(--enter, 0) * var(--is, 0) + var(--leave, 0) * var(--es, 0)));
+  will-change: transform;
+}
+
+/* Sliding content sideways must not create a sideways scrollbar */
+html.scenes, html.scenes body { overflow-x: clip; }
+
+/* ---------- Transaction rows: each one slides in from the right, one after another ---------- */
+html.scenes .slide-row {
+  opacity: 0;
+  transform: translate3d(90px, 0, 0);
+  transition: opacity 0.35s ease, transform 0.35s ease;      /* going away is quick */
+}
+html.scenes .slide-row.shown {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);                 /* row 1, then row 2, then row 3... */
+}
+
+/* Rows slide in from just outside the card, so cut them off at the card's edge */
+html.scenes .panel { overflow-x: clip; }

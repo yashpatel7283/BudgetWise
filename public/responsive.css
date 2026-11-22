@@ -1,0 +1,48 @@
+/* responsive.css: makes the site fit the window you actually have.
+   Loaded after every other stylesheet. The idea: instead of fixed pixel sizes,
+   use clamp(smallest, ideal, biggest) so sizes grow smoothly with the window.
+   Tune the numbers below to taste. */
+
+/* 1. Text size follows the window width: about 14px in a small window, 16px at 1280px wide, up to 21px on a huge monitor */
+html { font-size: clamp(14px, calc(11px + 0.4vw), 21px); }
+/* The dashboard has always been a bit bigger than the home page */
+html:has(body.dash-body) { font-size: clamp(15px, calc(12px + 0.4vw), 22px); }
+
+/* 2. The page width grows with the text (rem = text size), so wide monitors don't leave a thin column.
+      The header reads --max-width too, so it always lines up with the content. */
+:root { --max-width: 70rem; }
+body.dash-body { --max-width: 84rem; }
+.dash-body .container { max-width: var(--max-width); }
+.container { padding-left: clamp(14px, 2.4vw, 44px); padding-right: clamp(14px, 2.4vw, 44px); }
+.site-header { width: calc(100% - clamp(16px, 3vw, 48px)); }
+
+/* 3. Grids add or drop columns by themselves, so a medium window never gets squashed cards */
+.stats  { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.pies   { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.tx-form { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.about-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.account-grid { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.steps, .feature-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.about-home-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+
+/* 4. Big numbers and titles shrink in a medium window instead of overflowing their card */
+.dash-body .stat strong { font-size: clamp(1.5rem, 2.2vw + 0.6rem, 2.4rem); overflow-wrap: anywhere; }
+.dash-body .page-title { font-size: clamp(1.6rem, 1.4vw + 1rem, 2.4rem); }
+.hero h1 { font-size: clamp(2.2rem, 2.6vw + 1rem, 4rem); }
+
+/* 5. A medium window (about 700 to 1100px wide): tighter cards and smaller pies */
+@media (max-width: 1100px) {
+  .panel { padding: 22px; }
+  .pie svg, .dash-body .pie svg { max-width: 260px; }
+  .tabs-inner { gap: 8px; }
+  .tab { padding-left: 14px; padding-right: 14px; }
+}
+/* Very big monitors: let the pies and cards use the room */
+@media (min-width: 1700px) {
+  .dash-body .pie svg { max-width: 400px; }
+}
+/* Short windows (not much height): less empty space around each screen */
+@media (max-height: 720px) {
+  html.scenes .dash-section { padding-bottom: 28px; }
+  html.scenes .hero, html.scenes .features, html.scenes .how-it-works, html.scenes .about-home { padding-bottom: 28px; }
+}

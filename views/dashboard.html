@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — BudgetWise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/homepage.css" />
+  <link rel="stylesheet" href="/pages.css" />
+  <link rel="stylesheet" href="/glass.css" />
+  <link rel="stylesheet" href="/scenes.css" />
+  <link rel="stylesheet" href="/responsive.css" />
+</head>
+<body class="dash-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/dashboard.html" class="logo"><img src="/Logo.svg" alt="" class="logo-img" /> BudgetWise</a>
+      <div class="header-actions">
+        <button type="button" id="add-fab" class="header-add" aria-label="Add transaction or income" title="Add transaction or income"><span class="plus" aria-hidden="true">+</span><span class="add-label">Add</span></button>
+        <div class="user-menu">
+        <button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+          <span class="avatar" id="menu-avatar" aria-hidden="true"></span>
+          <span class="menu-name" id="who"></span>
+          <span class="caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="menu" id="menu" hidden>
+          <a href="/dashboard.html#summary">Summary</a>
+          <a href="/dashboard.html#add">Add transaction / income</a>
+          <a href="/dashboard.html#colors">Chart colours</a>
+          <a href="/settings.html#categories">Edit categories</a>
+          <a href="/settings.html#profile">Profile &amp; picture</a>
+          <a href="/settings.html#password">Change password</a>
+          <a href="/api/transactions/export.csv">Export my data (CSV)</a>
+          <hr />
+          <button type="button" id="logout-btn">Log out</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <div class="container tabs-inner">
+        <a class="tab" href="#summary" aria-current="true">Summary</a>
+        <a class="tab" href="#graphs">Graphs</a>
+        <a class="tab" href="#transactions">Transactions</a>
+        <a class="tab" href="#about">About this website</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container dash">
+
+    <!-- ===== 1. SUMMARY ===== -->
+    <section class="dash-section" id="summary">
+      <h1 class="page-title">Summary</h1>
+
+      <div class="stats">
+        <div class="stat"><span>Remaining balance</span><strong id="stat-balance">$0.00</strong></div>
+        <div class="stat"><span>Total income</span><strong id="stat-income" class="pos">$0.00</strong></div>
+        <div class="stat"><span>Total expenses</span><strong id="stat-expense" class="neg">$0.00</strong></div>
+      </div>
+
+      <div class="panel">
+        <div class="list-head">
+          <h2>Latest transactions</h2>
+          <a class="link-btn" href="#transactions">See all &rarr;</a>
+        </div>
+        <ol id="recent-list" class="tx-list"></ol>
+      </div>
+
+      <div class="panel">
+        <h2>Your account</h2>
+        <dl class="account-grid">
+          <div><dt>Username</dt><dd id="acc-username"></dd></div>
+          <div><dt>Email</dt><dd id="acc-email"></dd></div>
+          <div><dt>Member since</dt><dd id="acc-since"></dd></div>
+          <div><dt>Transactions</dt><dd id="acc-count">0</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===== 2. GRAPHS ===== -->
+    <section class="dash-section" id="graphs">
+      <h2 class="page-title">Graphs</h2>
+      <p class="muted page-note">Where your money comes from and where it goes, by category. Press <strong>Colours</strong> to pick your own colour for each slice.</p>
+      <div class="pies">
+      <div class="panel">
+        <div class="list-head">
+          <h2>Income by category</h2>
+          <button type="button" class="link-btn" id="colors-btn-income">Colours</button>
+        </div>
+        <div id="colors-income" class="color-editor" hidden></div>
+        <div id="pie-income" class="pie"></div>
+      </div>
+      <div class="panel">
+        <div class="list-head">
+          <h2>Expenses by category</h2>
+          <button type="button" class="link-btn" id="colors-btn-expense">Colours</button>
+        </div>
+        <div id="colors-expense" class="color-editor" hidden></div>
+        <div id="pie-expense" class="pie"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. TRANSACTIONS ===== -->
+    <section class="dash-section" id="transactions">
+      <h2 class="page-title">Transactions</h2>
+      <div class="panel">
+        <div class="list-head">
+          <h2>All transactions</h2>
+          <div class="filters">
+            <select id="filter-type" aria-label="Filter by type">
+              <option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option>
+            </select>
+            <select id="filter-category" aria-label="Filter by category"></select>
+          </div>
+        </div>
+        <p id="filter-summary" class="muted"></p>
+        <ol id="tx-list" class="tx-list"></ol>
+      </div>
+    </section>
+
+    <!-- ===== 4. ABOUT THIS WEBSITE ===== -->
+    <section class="dash-section about" id="about">
+      <h2 class="page-title">About this website</h2>
+
+      <div class="panel">
+        <h2>What is BudgetWise?</h2>
+        <p>BudgetWise is a simple budgeting website. You create an account, record your income and your expenses, and the site shows your remaining balance, a list of every transaction, and two pie charts that show where your money comes from and where it goes.</p>
+      </div>
+
+      <div class="panel">
+        <h2>What you can do</h2>
+        <ul class="about-list">
+          <li><strong>Summary:</strong> your remaining balance, total income, total expenses and your latest transactions.</li>
+          <li><strong>Graphs:</strong> one pie chart for income and one for expenses, split by category, with colours you choose.</li>
+          <li><strong>Transactions:</strong> the full numbered list. Filter it by type and category, and edit or delete any entry.</li>
+          <li><strong>The + button:</strong> add an expense or an income from anywhere on the page.</li>
+          <li><strong>Your menu:</strong> change your profile picture, add your own categories, change your password and export your data as a CSV file.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>How it is built</h2>
+        <dl class="about-grid">
+          <div><dt>HTML</dt><dd>The structure of every page: headers, forms, lists and panels.</dd></div>
+          <div><dt>CSS</dt><dd>One stylesheet for the whole site, using variables for the colours.</dd></div>
+          <div><dt>JavaScript</dt><dd>Runs in your browser. It sends forms to the server, redraws totals, lists and pie charts, and opens menus and pop-ups.</dd></div>
+          <div><dt>Node.js and Express</dt><dd>The server. It checks every request, hashes passwords with bcrypt and keeps you logged in with a session.</dd></div>
+          <div><dt>JSON files</dt><dd>Your account and your transactions are saved in files on the server, with no SQL database.</dd></div>
+        </dl>
+      </div>
+
+      <div class="panel">
+        <h2>Your data and your privacy</h2>
+        <p>Passwords are never stored. Only a bcrypt hash is saved. Every transaction belongs to one account, and the server only ever returns your own. You can leave at any time with <strong>Log out</strong> in your menu.</p>
+      </div>
+
+      <div class="panel">
+        <h2>About the project</h2>
+        <p>BudgetWise is a course project for SOEN 287 (Web Programming) at Concordia University, built by Yash Patel.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating "+" button (bottom right) -->
+
+  <!-- Pop-up form: opens when you press the + button or Edit -->
+  <div id="tx-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <h2 id="form-title">Add transaction</h2>
+      <form id="tx-form" class="tx-form" novalidate>
+        <div><label for="tx-type">Type</label>
+          <select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <div><label for="tx-amount">Amount</label>
+          <input id="tx-amount" type="number" step="0.01" min="0.01" placeholder="0.00" /></div>
+        <div><label for="tx-category">Category</label><select id="tx-category"></select></div>
+        <div><label for="tx-date">Date</label><input id="tx-date" type="date" /></div>
+        <div class="wide"><label for="tx-note">Note (optional)</label>
+          <input id="tx-note" type="text" maxlength="100" /></div>
+        <p id="tx-error" class="form-error wide" role="alert" hidden></p>
+        <div class="wide tx-actions">
+          <button type="submit" class="btn btn-primary" id="tx-submit">Add</button>
+          <button type="button" class="btn btn-ghost" id="tx-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/menu.js"></script>
+  <script src="/app.js"></script>
+  <script src="/glass.js" defer></script>
+  <script src="/scenes.js" defer></script>
+</body>
+</html>

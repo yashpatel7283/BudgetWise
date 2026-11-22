@@ -1,0 +1,20 @@
+/* homepage-extra.css: the About section and the scrolling menu links on the home page.
+   It is loaded after homepage.css, so these rules win. */
+html { scroll-behavior: smooth; }
+/* Sections stop below the floating top bar when a menu link scrolls to them */
+.hero, .features, .how-it-works, .about-home { scroll-margin-top: 96px; }
+
+/* The menu link of the section you are looking at */
+.main-nav a[aria-current="true"]:not(.btn) { color: var(--primary); }
+
+.about-home { padding: 80px 0; }
+.about-home h2 { text-align: center; margin-bottom: 40px; }
+.about-home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.about-home-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 28px; box-shadow: var(--shadow);
+}
+.about-home-card h3 { font-size: 1.15rem; margin-bottom: 10px; color: var(--primary); }
+.about-home-card p { margin: 0; line-height: 1.65; color: var(--dark); }
+@media (max-width: 900px) { .about-home-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

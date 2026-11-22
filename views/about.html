@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About this website — BudgetWise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/homepage.css" />
+  <link rel="stylesheet" href="/pages.css" />
+</head>
+<body class="dash-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/dashboard.html" class="logo"><img src="/Logo.jpeg" alt="" class="logo-img" /> BudgetWise</a>
+      <div class="user-menu">
+        <button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+          <span class="avatar" id="menu-avatar" aria-hidden="true"></span>
+          <span class="menu-name" id="who"></span>
+          <span class="caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="menu" id="menu" hidden>
+          <a href="/dashboard.html">Summary</a>
+          <a href="/dashboard.html#add">Add transaction / income</a>
+          <a href="/graphs.html#colors">Chart colours</a>
+          <a href="/settings.html#categories">Edit categories</a>
+          <a href="/settings.html#profile">Profile &amp; picture</a>
+          <a href="/settings.html#password">Change password</a>
+          <a href="/api/transactions/export.csv">Export my data (CSV)</a>
+          <hr />
+          <button type="button" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <div class="container tabs-inner">
+        <a class="tab" href="/dashboard.html">Summary</a>
+        <a class="tab" href="/graphs.html">Graphs</a>
+        <a class="tab" href="/transactions.html">Transactions</a>
+        <a class="tab" href="/about.html" aria-current="page">About this website</a>
+    </div>
+  </nav>
+
+  <main class="container dash about">
+    <h1 class="page-title">About this website</h1>
+
+    <section class="panel">
+      <h2>What is BudgetWise?</h2>
+      <p>BudgetWise is a simple budgeting website. You create an account, record your income and your expenses, and the site shows your remaining balance, a list of every transaction, and two pie charts that show where your money comes from and where it goes.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What you can do</h2>
+      <ul class="about-list">
+        <li><strong>Summary:</strong> your remaining balance, total income, total expenses and your latest transactions.</li>
+        <li><strong>Graphs:</strong> one pie chart for income and one for expenses, split by category, with colours you choose.</li>
+        <li><strong>Transactions:</strong> the full numbered list. Filter it by type and category, and edit or delete any entry.</li>
+        <li><strong>The + button:</strong> add an expense or an income from any page.</li>
+        <li><strong>Your menu:</strong> change your profile picture, add your own categories, change your password and export your data as a CSV file.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>How it is built</h2>
+      <dl class="about-grid">
+        <div><dt>HTML</dt><dd>The structure of every page: headers, forms, lists and panels.</dd></div>
+        <div><dt>CSS</dt><dd>One stylesheet for the whole site, using variables for the colours.</dd></div>
+        <div><dt>JavaScript</dt><dd>Runs in your browser. It sends forms to the server, redraws totals, lists and pie charts, and opens menus and pop-ups.</dd></div>
+        <div><dt>Node.js and Express</dt><dd>The server. It checks every request, hashes passwords with bcrypt and keeps you logged in with a session.</dd></div>
+        <div><dt>JSON files</dt><dd>Your account and your transactions are saved in files on the server, with no SQL database.</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Your data and your privacy</h2>
+      <p>Passwords are never stored. Only a bcrypt hash is saved. Every transaction belongs to one account, and the server only ever returns your own. You can leave at any time with <strong>Log out</strong> in your menu.</p>
+    </section>
+
+    <section class="panel">
+      <h2>About the project</h2>
+      <p>BudgetWise is a course project for SOEN 287 (Web Programming) at Concordia University, built by Yash Patel.</p>
+    </section>
+  </main>
+
+  <script src="/menu.js"></script>
+</body>
+</html>

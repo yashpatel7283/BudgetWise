@@ -1,0 +1,190 @@
+/* glass.css: a "liquid glass" look (frosted, translucent layers with bright edges).
+   It is loaded LAST on every page, so it sits on top of homepage.css and pages.css
+   without changing them. To switch the effect off, remove the glass.css link from the pages.
+
+   How glass is made, in four layers:
+   1. a see-through background          (background with a low alpha)
+   2. blur of whatever is behind it     (backdrop-filter)
+   3. a bright thin rim on the top edge (inset box-shadow)
+   4. a soft diagonal sheen + a spot of light that follows the mouse (glass.js)   */
+
+:root {
+  /* every colour below is built from your own variables, so changing --primary in homepage.css still works */
+  --glass-fill: rgba(22, 28, 36, 0.52);
+  --glass-fill-strong: rgba(22, 28, 36, 0.72);
+  --glass-tint: color-mix(in srgb, var(--primary) 16%, transparent);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-rim: rgba(255, 255, 255, 0.42);
+  --glass-blur: blur(22px) saturate(170%);
+  --glass-blur-strong: blur(30px) saturate(190%);
+  --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --glass-shine: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 1px 0 0 rgba(255, 255, 255, 0.10);
+  /* the diagonal sheen laid over the top of every glass surface */
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 62%);
+  /* the spot of light that follows the mouse (glass.js sets --mx and --my) */
+  --glass-spot: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%);
+}
+
+/* ---------- Colourful light behind the glass (glass needs something to blur) ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 42vmax at 10% 14%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 62%),
+    radial-gradient(36vmax 36vmax at 90% 26%, rgba(106, 123, 255, 0.26), transparent 62%),
+    radial-gradient(40vmax 40vmax at 62% 94%, color-mix(in srgb, var(--danger) 20%, transparent), transparent 62%);
+  animation: glass-drift 28s ease-in-out infinite alternate;
+}
+@keyframes glass-drift {
+  to { transform: translate3d(2.5%, -3%, 0) scale(1.07); }
+}
+
+/* ---------- The glass surfaces ---------- */
+.site-header,
+.panel,
+.stat,
+.feature-card,
+.step,
+.hero-card,
+.auth-card,
+.about-home-card,
+.about-grid > div,
+.pie,
+.cta-band,
+.modal-card,
+.menu,
+.main-nav.open {
+  background: var(--glass-spot), var(--glass-sheen), var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-shine);
+}
+
+/* Bigger corners, like iOS */
+.panel, .stat, .feature-card, .step, .hero-card, .auth-card, .about-home-card, .cta-band, .modal-card { border-radius: 24px; }
+.menu { border-radius: 18px; }
+.about-grid > div { border-radius: 16px; }
+
+/* Layers that sit on top of other glass are a little more solid */
+.site-header, .modal-card, .menu, .main-nav.open {
+  background: var(--glass-spot), var(--glass-sheen), var(--glass-tint), var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+}
+.site-header { border-radius: 26px; }
+
+/* The balance card and the call-to-action band get a tint of your main colour */
+.stat:first-child, .cta-band, .hero-card {
+  background: var(--glass-spot), var(--glass-sheen), var(--glass-tint), var(--glass-fill);
+}
+
+/* The dark layer behind the add pop-up gets blurred too */
+.modal {
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* ---------- Tabs and the user button: small glass pills ---------- */
+.tab, .menu-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.tab:hover, .menu-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.22); }
+.tab[aria-current] {
+  background: var(--glass-tint);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: 999px; transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease; }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 78%, white), var(--primary) 60%);
+  border: 1px solid color-mix(in srgb, var(--primary) 60%, white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 22px color-mix(in srgb, var(--primary) 32%, transparent);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 30px color-mix(in srgb, var(--primary) 45%, transparent); }
+.btn-ghost, .btn-light {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.btn-ghost:hover, .btn-light:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* The round + button: a drop of glass in your main colour */
+.fab {
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 46%),
+              linear-gradient(180deg, color-mix(in srgb, var(--primary) 82%, white), var(--primary));
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 32px color-mix(in srgb, var(--primary) 40%, transparent), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Form fields: sunken glass ---------- */
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="date"], select, textarea {
+  background: rgba(0, 0, 0, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--primary) 70%, white);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+/* ---------- Small things ---------- */
+.chip, .avatar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.site-footer { background: transparent; border-top: 1px solid var(--glass-border); }
+
+/* ---------- Safety nets ---------- */
+/* Browsers without backdrop-filter, or people who asked for less transparency: plain solid panels */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header, .panel, .stat, .feature-card, .step, .hero-card, .auth-card, .about-home-card, .about-grid > div,
+  .pie, .cta-band, .modal-card, .menu, .main-nav.open { background: var(--white); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header, .panel, .stat, .feature-card, .step, .hero-card, .auth-card, .about-home-card, .about-grid > div,
+  .pie, .cta-band, .modal-card, .menu, .main-nav.open, .tab, .menu-btn, .btn-ghost, .btn-light {
+    background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}
+
+/* ---------- The SVG logo ---------- */
+/* The old picture had rounded corners; an SVG logo keeps its own shape, so no clipping here */
+.logo-img { border-radius: 0; max-width: 180px; object-fit: contain; }
+
+/* ---------- The + button in the menu bar: a drop of glass in your main colour ---------- */
+.header-add {
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 46%),
+              linear-gradient(180deg, color-mix(in srgb, var(--primary) 82%, white), var(--primary));
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 20px color-mix(in srgb, var(--primary) 40%, transparent);
+  transition: transform 0.18s ease, box-shadow 0.25s ease;
+}
+.header-add:hover { transform: scale(1.08); }
+.header-add:active { transform: scale(0.95); }
+
+/* ---------- The + Add button: a soft ring that pulses now and then so it is hard to miss ---------- */
+@keyframes add-pulse {
+  0%   { box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 20px color-mix(in srgb, var(--primary) 40%, transparent), 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+  70%  { box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 20px color-mix(in srgb, var(--primary) 40%, transparent), 0 0 0 14px transparent; }
+  100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 20px color-mix(in srgb, var(--primary) 40%, transparent), 0 0 0 0 transparent; }
+}
+.header-add { animation: add-pulse 3.4s ease-out infinite; }
+.header-add:hover, .header-add:focus-visible { animation: none; }
+@media (prefers-reduced-motion: reduce) { .header-add { animation: none; } }

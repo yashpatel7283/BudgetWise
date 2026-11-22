@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graphs — BudgetWise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/homepage.css" />
+  <link rel="stylesheet" href="/pages.css" />
+</head>
+<body class="dash-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/dashboard.html" class="logo"><img src="/Logo.jpeg" alt="" class="logo-img" /> BudgetWise</a>
+      <div class="user-menu">
+        <button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+          <span class="avatar" id="menu-avatar" aria-hidden="true"></span>
+          <span class="menu-name" id="who"></span>
+          <span class="caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="menu" id="menu" hidden>
+          <a href="/dashboard.html">Summary</a>
+          <a href="/dashboard.html#add">Add transaction / income</a>
+          <a href="/graphs.html#colors">Chart colours</a>
+          <a href="/settings.html#categories">Edit categories</a>
+          <a href="/settings.html#profile">Profile &amp; picture</a>
+          <a href="/settings.html#password">Change password</a>
+          <a href="/api/transactions/export.csv">Export my data (CSV)</a>
+          <hr />
+          <button type="button" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <div class="container tabs-inner">
+        <a class="tab" href="/dashboard.html">Summary</a>
+        <a class="tab" href="/graphs.html" aria-current="page">Graphs</a>
+        <a class="tab" href="/transactions.html">Transactions</a>
+        <a class="tab" href="/about.html">About this website</a>
+    </div>
+  </nav>
+
+  <main class="container dash">
+    <h1 class="page-title">Graphs</h1>
+    <p class="muted page-note">Where your money comes from and where it goes, by category. Press <strong>Colours</strong> to pick your own colour for each slice.</p>
+
+    <section class="pies">
+      <div class="panel">
+        <div class="list-head">
+          <h2>Income by category</h2>
+          <button type="button" class="link-btn" id="colors-btn-income">Colours</button>
+        </div>
+        <div id="colors-income" class="color-editor" hidden></div>
+        <div id="pie-income" class="pie"></div>
+      </div>
+      <div class="panel">
+        <div class="list-head">
+          <h2>Expenses by category</h2>
+          <button type="button" class="link-btn" id="colors-btn-expense">Colours</button>
+        </div>
+        <div id="colors-expense" class="color-editor" hidden></div>
+        <div id="pie-expense" class="pie"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating "+" button (bottom right) -->
+  <button type="button" id="add-fab" class="fab" aria-label="Add transaction or income" title="Add transaction or income">+</button>
+
+  <!-- Pop-up form: opens when you press the + button or Edit -->
+  <div id="tx-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <h2 id="form-title">Add transaction</h2>
+      <form id="tx-form" class="tx-form" novalidate>
+        <div><label for="tx-type">Type</label>
+          <select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+        <div><label for="tx-amount">Amount</label>
+          <input id="tx-amount" type="number" step="0.01" min="0.01" placeholder="0.00" /></div>
+        <div><label for="tx-category">Category</label><select id="tx-category"></select></div>
+        <div><label for="tx-date">Date</label><input id="tx-date" type="date" /></div>
+        <div class="wide"><label for="tx-note">Note (optional)</label>
+          <input id="tx-note" type="text" maxlength="100" /></div>
+        <p id="tx-error" class="form-error wide" role="alert" hidden></p>
+        <div class="wide tx-actions">
+          <button type="submit" class="btn btn-primary" id="tx-submit">Add</button>
+          <button type="button" class="btn btn-ghost" id="tx-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/menu.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

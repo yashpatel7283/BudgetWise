@@ -1,0 +1,72 @@
+/* pages.css: extra styles for the logged-in pages (Summary, Graphs, Transactions, About).
+   It is loaded after homepage.css, so these rules win. */
+/* =====================================================================
+   Pages for logged-in users: section tabs, bigger layout, About page
+   ===================================================================== */
+/* Make everything on these pages a little larger, and use more of the screen */
+html:has(body.dash-body) { font-size: 112.5%; }
+.dash-body .container { max-width: 1280px; }
+
+/* Tabs under the top bar: Summary | Graphs | Transactions | About */
+/* The tabs live inside the floating top bar, under the logo row */
+.tabs-inner { display: flex; gap: 8px; padding-top: 0; padding-bottom: 12px; overflow-x: auto; }
+.tab {
+  flex: 0 0 auto; padding: 10px 20px; border: 1px solid transparent; border-radius: 999px;
+  color: var(--gray); font-weight: 600; font-size: 0.98rem; white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.tab:hover { color: var(--dark); border-color: var(--border); transform: translateY(-1px); }
+.tab[aria-current] { color: var(--primary); background: var(--white); border-color: var(--primary); }
+.tab:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Page headings and spacing */
+.dash { padding-top: 26px; gap: 26px; }
+.page-title { font-size: 2rem; }
+.page-note { margin: -12px 0 0; }
+.panel { padding: 28px; }
+.panel h2 { font-size: 1.3rem; }
+.stat { padding: 26px 28px; gap: 8px; }
+.stat span { font-size: 0.95rem; }
+.stat strong { font-size: 2.2rem; }
+.tx-row { padding: 16px 0; gap: 16px; }
+.tx-row > .tx-info strong { font-size: 1.02rem; }
+.tx-row > span { font-size: 1.05rem; }
+.link-btn { font-size: 0.95rem; text-decoration: none; }
+a.link-btn:hover { text-decoration: underline; }
+.pie svg { max-width: 340px; }
+.pie-legend li { font-size: 1rem; }
+.fab { width: 66px; height: 66px; }
+
+/* About page */
+.about .panel p { max-width: 70ch; line-height: 1.7; margin: 0; }
+.about-list { list-style: disc; margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; line-height: 1.6; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin: 0; }
+.about-grid > div { background: var(--light); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.about-grid dt { font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+.about-grid dd { margin: 0; line-height: 1.55; color: var(--dark); }
+@media (max-width: 640px) { .page-title { font-size: 1.6rem; } .stat strong { font-size: 1.9rem; } .panel { padding: 20px; } }
+
+/* One long page made of sections: the tabs scroll to them */
+html { scroll-behavior: smooth; }
+.dash { gap: 72px; }
+.dash-section { display: flex; flex-direction: column; gap: 26px; scroll-margin-top: 150px; }
+a.fab { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- The + button now lives in the top menu bar ---------- */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-add {
+  min-height: 44px; padding: 0 20px 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 1rem; font-weight: 700; letter-spacing: 0.01em; text-decoration: none;
+  color: #0b1118; cursor: pointer;
+  background: var(--primary); border: 1px solid transparent;
+}
+.header-add .plus { font-size: 1.9rem; line-height: 1; font-weight: 700; margin-top: -2px; }
+/* on a phone there is no room for the word, so it becomes a round + */
+@media (max-width: 520px) {
+  .header-add { width: 46px; min-height: 46px; padding: 0; }
+  .header-add .add-label { display: none; }
+}
+.header-add:hover { filter: brightness(1.1); }
+.header-add:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
