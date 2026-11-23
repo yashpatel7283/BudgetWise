@@ -67,11 +67,8 @@ if (!wantsLessMotion) {
       // "snap" down on load. Pull the first scene up to the very top (its padding keeps its content clear of the header).
       scenes[0].style.marginTop = "0px";
       scenes[0].style.marginTop = -pageTop(scenes[0]) + "px";
+      measure(); // the scenes moved, so measure their positions again
     }
-    measureHeader();
-    window.addEventListener("resize", measureHeader);
-    // the header can change height after the page loads (your name and avatar arrive from the server), so watch it
-    if (header && window.ResizeObserver) new ResizeObserver(measureHeader).observe(header);
 
     const clamp = (n) => Math.max(0, Math.min(1, n));
     let waiting = false;
@@ -87,24 +84,37 @@ if (!wantsLessMotion) {
       return top;
     }
 
+    // Scene positions on the page, measured once and kept (measuring on every scroll frame is slow).
+    // They are measured again when the window or a scene changes size.
+    let positions = [];
+    function measure() {
+      positions = scenes.map((scene) => ({ top: pageTop(scene), height: scene.offsetHeight }));
+      onScroll();
+    }
+
     // 3. Work out, for every scene, how far it is into entering or leaving the screen.
+    //    A scene is fully visible while its top is above 35% of the screen AND its bottom is below 45%.
+    //    So in a tall scene (like Graphs with "What if?" at the bottom) you can scroll all the way down
+    //    and read the last box clearly; it only starts fading once it is in the top part of the screen.
     function update() {
       waiting = false;
       const vh = window.innerHeight;
-      const zone = vh * 0.8;                       // how much of the screen the transition takes up
+      const y = window.scrollY;
 
       scenes.forEach((scene, index) => {
-        const top = pageTop(scene) - window.scrollY;        // distance from the top of the screen
-        const bottom = top + scene.offsetHeight;
-        // Entering: its top edge is still below the top of the screen (the first scene is just there)
-        const enter = index === 0 ? 0 : clamp(top / zone);
-        // Leaving: its bottom edge is rising off the top (the last scene never leaves)
+        const top = positions[index].top - y;              // distance from the top of the screen
+        const bottom = top + positions[index].height;
         const isLast = index === scenes.length - 1;
-        const leave = isLast ? 0 : clamp(1 - bottom / zone);
+        const enter = index === 0 ? 0 : clamp((top - vh * 0.35) / (vh * 0.5));   // fades in as its top rises from 85% to 35%
+        const leave = isLast ? 0 : clamp((vh * 0.45 - bottom) / (vh * 0.5));     // fades out as its bottom rises from 45% to -5%
 
-        // Skip scenes that are nowhere near the screen, and don't redo work for nothing
-        scene.style.setProperty("--enter", enter.toFixed(3));
-        scene.style.setProperty("--leave", leave.toFixed(3));
+        const e = enter.toFixed(3);
+        const l = leave.toFixed(3);
+        if (scene.dataset.e === e && scene.dataset.l === l) return;   // nothing changed: skip (saves work)
+        scene.dataset.e = e;
+        scene.dataset.l = l;
+        scene.style.setProperty("--enter", e);
+        scene.style.setProperty("--leave", l);
         scene.classList.toggle("in-motion", enter > 0 || leave > 0);
       });
     }
@@ -137,32 +147,45 @@ if (!wantsLessMotion) {
       }
     });
 
-    // 6. Gentle snapping: when you stop scrolling close to the top of a scene, glide to it exactly.
-    //    "Close" means within a quarter of the window height, so long scenes can still be scrolled freely.
+    // 6. Gentle snapping: when you stop scrolling VERY close to the top of a scene, glide to it exactly.
+    //    "Very close" = within 12% of the window height, so it only tidies up, it never drags you around.
+    //    Don't want it at all? Change SNAP to false.
+    const SNAP = true;
     let snapTimer;
     function snapToNearest() {
       const y = window.scrollY;
       let best = null;
-      scenes.forEach((scene) => {
-        const target = pageTop(scene);
-        const distance = Math.abs(y - target);
-        if (distance < window.innerHeight * 0.25 && (!best || distance < best.distance)) best = { target, distance };
+      positions.forEach((pos) => {
+        const distance = Math.abs(y - pos.top);
+        if (distance < window.innerHeight * 0.12 && (!best || distance < best.distance)) best = { target: pos.top, distance };
       });
       if (best && best.distance > 2) window.scrollTo({ top: best.target, behavior: "smooth" });
     }
-    window.addEventListener("scroll", () => {
-      clearTimeout(snapTimer);
-      snapTimer = setTimeout(snapToNearest, 180);        // wait until the scrolling has stopped
-    }, { passive: true });
+    if (SNAP) {
+      window.addEventListener("scroll", () => {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(snapToNearest, 250);        // wait until the scrolling has really stopped
+      }, { passive: true });
+    }
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure);
+    // Scenes change height when lists fill in or a transaction is added, so re-measure then
+    if (window.ResizeObserver) {
+      const watcher = new ResizeObserver(measure);
+      scenes.forEach((scene) => watcher.observe(scene));
+    }
     // The dashboard fills its lists after loading, which changes heights, so re-check a bit later too.
     window.addEventListener("load", () => {
-      update();
+      measure();
       if (location.hash) goTo(location.hash.slice(1), false);   // arriving with #something in the address
-      setTimeout(update, 600);
+      setTimeout(measure, 600);
     });
-    update();
+
+    // Start: measure the header (which also measures the scenes), and again whenever it changes size
+    // (it can change after loading, when your name and avatar arrive from the server).
+    measureHeader();
+    window.addEventListener("resize", measureHeader);
+    if (header && window.ResizeObserver) new ResizeObserver(measureHeader).observe(header);
   }
 }

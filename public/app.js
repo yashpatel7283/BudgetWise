@@ -130,6 +130,9 @@ function render() {
   // Graphs page: the two pies
   if ($("pie-income")) drawPie("pie-income", "income");
   if ($("pie-expense")) drawPie("pie-expense", "expense");
+
+  // Money weather, streak and What if? (features.js), redrawn with the same data
+  if (window.refreshFeatures) window.refreshFeatures();
 }
 
 // ---------- Pie charts: income by category and expenses by category (plain SVG, no library) ----------

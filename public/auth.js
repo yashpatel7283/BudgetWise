@@ -44,19 +44,29 @@ if (loginForm) {
 
 const signupForm = document.getElementById("signup-form");
 if (signupForm) {
+  // The birthday picker can't go past today
+  const today = new Date();
+  document.getElementById("signup-birthday").max =
+    today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+
   const errorBox = document.getElementById("signup-error");
   signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     errorBox.hidden = true;
+    const firstName = document.getElementById("signup-first").value.trim();
+    const lastName = document.getElementById("signup-last").value.trim();
+    const birthday = document.getElementById("signup-birthday").value; // "YYYY-MM-DD", or "" if empty
     const username = document.getElementById("signup-username").value.trim();
     const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
     const confirm = document.getElementById("signup-confirm").value;
     // Quick checks for the user. The server repeats and enforces all of them.
-    if (!username || !email || !password || !confirm) return showError(errorBox, "Please fill in every field.");
+    if (!firstName || !lastName || !birthday || !username || !email || !password || !confirm) {
+      return showError(errorBox, "Please fill in every field.");
+    }
     if (password.length < 8) return showError(errorBox, "Password must be at least 8 characters.");
     if (password !== confirm) return showError(errorBox, "Passwords do not match.");
-    const { ok, body, status } = await postJson("/api/signup", { username, email, password });
+    const { ok, body, status } = await postJson("/api/signup", { firstName, lastName, birthday, username, email, password });
     // The server logs the new user in, so go straight to the dashboard.
     if (ok) window.location.href = "/dashboard.html";
     else showError(errorBox, body.error || "Signup failed (server answered " + status + ").");

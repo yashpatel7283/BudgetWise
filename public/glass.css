@@ -10,7 +10,7 @@
 
 :root {
   /* every colour below is built from your own variables, so changing --primary in homepage.css still works */
-  --glass-fill: rgba(22, 28, 36, 0.52);
+  --glass-fill: rgba(22, 28, 36, 0.66);
   --glass-fill-strong: rgba(22, 28, 36, 0.72);
   --glass-tint: color-mix(in srgb, var(--primary) 16%, transparent);
   --glass-border: rgba(255, 255, 255, 0.14);
@@ -36,13 +36,15 @@ body::after {
     radial-gradient(42vmax 42vmax at 10% 14%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 62%),
     radial-gradient(36vmax 36vmax at 90% 26%, rgba(106, 123, 255, 0.26), transparent 62%),
     radial-gradient(40vmax 40vmax at 62% 94%, color-mix(in srgb, var(--danger) 20%, transparent), transparent 62%);
-  animation: glass-drift 28s ease-in-out infinite alternate;
-}
-@keyframes glass-drift {
-  to { transform: translate3d(2.5%, -3%, 0) scale(1.07); }
+  /* (It used to drift slowly. That repainted a screen-sized layer all the time, so it now stays still.) */
 }
 
-/* ---------- The glass surfaces ---------- */
+/* ---------- The glass surfaces ----------
+   Speed note: a real "frosted" blur (backdrop-filter) is expensive, because the browser re-blurs what is
+   behind the element on EVERY scroll frame. With a blur on every card, scrolling got choppy.
+   The cards sit on a background that is already soft and blurry, so they look the same with a slightly
+   less see-through fill and NO blur. Only the things that float OVER other content (header, menus, pop-up)
+   keep the real blur, further down. */
 .site-header,
 .panel,
 .stat,
@@ -58,8 +60,6 @@ body::after {
 .menu,
 .main-nav.open {
   background: var(--glass-spot), var(--glass-sheen), var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-shine);
 }
@@ -93,8 +93,6 @@ body::after {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .tab:hover, .menu-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.22); }
 .tab[aria-current] {
@@ -117,8 +115,6 @@ body::after {
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--dark);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .btn-ghost:hover, .btn-light:hover { background: rgba(255, 255, 255, 0.14); }
 
@@ -160,9 +156,6 @@ input:focus, select:focus, textarea:focus {
     background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
-}
 
 /* ---------- The SVG logo ---------- */
 /* The old picture had rounded corners; an SVG logo keeps its own shape, so no clipping here */
@@ -188,3 +181,8 @@ input:focus, select:focus, textarea:focus {
 .header-add { animation: add-pulse 3.4s ease-out infinite; }
 .header-add:hover, .header-add:focus-visible { animation: none; }
 @media (prefers-reduced-motion: reduce) { .header-add { animation: none; } }
+
+/* ---------- Speed: keep the background glows still ----------
+   homepage.css has a second glow (body::before) that drifts forever. A screen-sized layer that never
+   stops moving costs work on every frame, so it is stopped here (homepage.css itself is left unchanged). */
+body::before { animation: none; }

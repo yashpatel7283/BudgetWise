@@ -1,7 +1,8 @@
 /* scenes.css: "one screen at a time" scrolling.
    Every section becomes a full-screen scene. As you scroll, the scene you are leaving
-   drifts up, shrinks a little, blurs and fades (like a pane of glass sliding away),
-   while the next scene rises from below, un-blurring and fading in (like focusing a lens).
+   moves away and fades, while the next one moves in and fades in.
+   Speed note: only "transform" and "opacity" change while scrolling. The graphics card can move and fade
+   things almost for free; a blur has to be redrawn on every frame, which made scrolling choppy.
    scenes.js turns this on and feeds it two numbers per scene: --enter and --leave (0 to 1).
    Everything here only applies when <html> has the class "scenes",
    which scenes.js adds only if the person has NOT asked for reduced motion. */
@@ -52,16 +53,16 @@ html.scenes .scene[data-fx="converge"].in-motion .pies > :last-child {
 
 html.scenes .scene.in-motion {
   opacity: calc(1 - var(--enter, 0) - var(--leave, 0));
-  filter: blur(calc((var(--enter, 0) + var(--leave, 0)) * 12px));
   pointer-events: none;
 }
+/* Tell the browser ahead of time which parts will move, so it prepares them once instead of every time a move starts */
+html.scenes .scene > *, html.scenes .scene[data-fx="converge"] .pies > * { will-change: transform; }
 html.scenes .scene.in-motion > * {
   transform:
     translate3d(calc(var(--enter, 0) * var(--ix, 0px) + var(--leave, 0) * var(--ex, 0px)),
                 calc(var(--enter, 0) * var(--iy, 120px) + var(--leave, 0) * var(--ey, -70px)), 0)
     rotate(calc(var(--enter, 0) * var(--ir, 0deg) + var(--leave, 0) * var(--er, 0deg)))
     scale(calc(1 + var(--enter, 0) * var(--is, 0) + var(--leave, 0) * var(--es, 0)));
-  will-change: transform;
 }
 
 /* Sliding content sideways must not create a sideways scrollbar */
@@ -81,4 +82,5 @@ html.scenes .slide-row.shown {
 }
 
 /* Rows slide in from just outside the card, so cut them off at the card's edge */
+html.scenes .slide-row { will-change: transform, opacity; }
 html.scenes .panel { overflow-x: clip; }

@@ -46,3 +46,9 @@ body.dash-body { --max-width: 84rem; }
   html.scenes .dash-section { padding-bottom: 28px; }
   html.scenes .hero, html.scenes .features, html.scenes .how-it-works, html.scenes .about-home { padding-bottom: 28px; }
 }
+
+/* First name + Last name side by side (signup and settings); stacked on very small phones */
+.name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.name-row > div { display: flex; flex-direction: column; }
+.name-row input { width: 100%; box-sizing: border-box; }
+@media (max-width: 420px) { .name-row { grid-template-columns: 1fr; } }

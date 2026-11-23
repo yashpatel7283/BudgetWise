@@ -70,3 +70,13 @@ a.fab { display: flex; align-items: center; justify-content: center; text-decora
 }
 .header-add:hover { filter: brightness(1.1); }
 .header-add:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* ---------- Account card (dashboard) and name fields (signup, settings) ---------- */
+.account-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.account-who { flex: 1; min-width: 160px; }
+.account-who h2 { margin: 0 0 2px; }
+.account-who p { margin: 0; }
+.account-panel .account-grid { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.bday-msg { margin: 0 0 14px; font-weight: 600; color: var(--primary); }
+.sub-head { margin-top: 28px; }
+.account-head .avatar-lg { width: 64px; height: 64px; font-size: 1.6rem; }

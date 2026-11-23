@@ -1,0 +1,38 @@
+/* features.css: styles for Money weather, Spending streak and What if? */
+
+/* Money weather + streak (top of the Summary page) */
+.weather-panel { display: flex; flex-direction: column; gap: 16px; }
+.weather-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.weather-icon { font-size: 3rem; line-height: 1; }
+.weather-top > div:nth-child(2) { flex: 1; min-width: 200px; }
+.weather-top h2 { margin: 0 0 4px; }
+.weather-top p { margin: 0; }
+
+.streak {
+  text-align: center; min-width: 120px; padding: 10px 18px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.streak strong { display: block; font-family: var(--font-head); font-size: 2rem; line-height: 1.1; }
+.streak span { font-size: 0.85rem; }
+
+/* The budget bar: its colour follows the weather through data-state on the panel */
+.budget-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.budget-fill {
+  height: 100%; width: 0; border-radius: 999px; background: var(--primary);
+  transition: width 0.6s ease, background 0.4s ease;
+}
+[data-state="cloudy"] .budget-fill { background: #e8b94a; }
+[data-state="stormy"] .budget-fill { background: var(--danger, #e46b5c); }
+
+.budget-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.budget-form label { font-size: 0.9rem; }
+.budget-form input { max-width: 180px; }
+
+/* What if? (Graphs page, under the pies) */
+.whatif-panel { display: flex; flex-direction: column; gap: 16px; }
+.whatif-panel h2 { margin: 0; }
+.whatif-controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.whatif-controls label { display: flex; align-items: center; gap: 10px; }
+.whatif-controls input[type="range"] { width: 220px; accent-color: var(--primary); }
+.whatif-text { margin: 0; font-size: 1.05rem; }
+.whatif-stats { grid-template-columns: repeat(2, 1fr); }

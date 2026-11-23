@@ -671,7 +671,7 @@ ul, ol {
 .color-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
 .color-item input[type="color"] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; }
 
-/* Logo picture (Logo.jpeg) */
+/* Logo picture (Logo.svg) */
 .logo-img { height: 36px; width: auto; max-width: 120px; border-radius: 8px; display: block; }
 .auth-card .logo-img { height: 44px; }
 

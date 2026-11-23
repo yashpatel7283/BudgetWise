@@ -151,13 +151,40 @@ $("pw-form").addEventListener("submit", async (event) => {
   say($("pw-msg"), "Password changed.", true);
 });
 
+// ---------- Your details: first name, last name, birthday ----------
+function showNames() {
+  const full = (me.firstName + " " + me.lastName).trim();
+  $("profile-names").textContent = (full ? full + " · " : "") + "@" + me.username + " · " + me.email;
+}
+
+$("details-form").addEventListener("submit", async (event) => {
+  event.preventDefault(); // stay on the page
+  const firstName = $("det-first").value.trim();
+  const lastName = $("det-last").value.trim();
+  const birthday = $("det-birthday").value;
+  if (!firstName || !lastName || !birthday) return say($("det-msg"), "Please fill in all three.", false);
+  const result = await api("PUT", "/api/profile", { firstName, lastName, birthday });
+  if (!result.ok) return say($("det-msg"), result.body.error || "Could not save.", false);
+  Object.assign(me, result.body); // keep our copy up to date
+  showNames();
+  say($("det-msg"), "Details saved.", true);
+});
+
 // ---------- Start ----------
 (async function init() {
   const result = await api("GET", "/api/me");
   if (!result.ok) return;
   me = result.body;
   custom = { expense: me.customCategories.expense || [], income: me.customCategories.income || [] };
-  $("profile-names").textContent = me.username + " · " + me.email;
+  me.firstName = me.firstName || "";   // older accounts have no name or birthday yet
+  me.lastName = me.lastName || "";
+  me.birthday = me.birthday || "";
+  $("det-first").value = me.firstName;
+  $("det-last").value = me.lastName;
+  $("det-birthday").value = me.birthday;
+  const t = new Date();
+  $("det-birthday").max = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  showNames();
   showAvatar();
   drawCategories();
   if (location.hash) { const target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }

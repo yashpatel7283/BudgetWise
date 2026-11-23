@@ -12,6 +12,33 @@ const router = express.Router();
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,20}$/;
 // Emails: something@something.something with no spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Names: 1-30 letters (any language), with spaces, apostrophes or hyphens inside, e.g. "Mary-Jane", "O'Neil".
+const NAME_PATTERN = /^\p{L}[\p{L} '\-]{0,29}$/u;
+
+// Checks first name, last name and birthday. Returns { value: {...} } or { error: "..." }.
+function cleanProfile(body) {
+  const firstName = typeof body.firstName === "string" ? body.firstName.trim().replace(/\s+/g, " ") : "";
+  const lastName = typeof body.lastName === "string" ? body.lastName.trim().replace(/\s+/g, " ") : "";
+  const birthday = typeof body.birthday === "string" ? body.birthday.trim() : "";
+
+  if (firstName === "" || lastName === "" || birthday === "") {
+    return { error: "Please fill in your first name, last name and birthday." };
+  }
+  if (!NAME_PATTERN.test(firstName) || !NAME_PATTERN.test(lastName)) {
+    return { error: "Names can be up to 30 letters, with spaces, ' or - inside." };
+  }
+  // Birthday: a real calendar date (YYYY-MM-DD), not in the future, and at least 13 years ago.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return { error: "Please enter a valid birthday." };
+  const [y, m, d] = birthday.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const real = date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+  if (!real || y < 1900) return { error: "Please enter a valid birthday." };
+  const now = new Date();
+  const thirteenYearsAgo = Date.UTC(now.getUTCFullYear() - 13, now.getUTCMonth(), now.getUTCDate());
+  if (date.getTime() > thirteenYearsAgo) return { error: "You must be at least 13 to use BudgetWise." };
+
+  return { value: { firstName, lastName, birthday } };
+}
 
 // POST /api/signup
 router.post("/signup", async (req, res, next) => {
@@ -41,6 +68,8 @@ router.post("/signup", async (req, res, next) => {
     if (Buffer.byteLength(password) > 72) {
       return res.status(400).json({ error: "Password is too long (72 bytes maximum)." });
     }
+    const profile = cleanProfile(body);
+    if (profile.error) return res.status(400).json({ error: profile.error });
 
     // 3. Hash the password. We do this BEFORE reading the users file, so that
     //    the read -> check -> save steps below have no "await" in between.
@@ -61,6 +90,9 @@ router.post("/signup", async (req, res, next) => {
       id: crypto.randomUUID(),
       username: username,
       email: email,
+      firstName: profile.value.firstName,
+      lastName: profile.value.lastName,
+      birthday: profile.value.birthday,
       passwordHash: passwordHash,
       createdAt: new Date().toISOString(),
     };
@@ -142,6 +174,9 @@ router.get("/me", (req, res) => {
   res.json({
     username: user.username,
     email: user.email,
+    firstName: user.firstName || "",   // older accounts were made before names existed, so these may be empty
+    lastName: user.lastName || "",
+    birthday: user.birthday || "",
     createdAt: user.createdAt,
     colors: user.colors || {},
     avatar: user.avatar || null,
@@ -212,6 +247,25 @@ router.put("/avatar", (req, res, next) => {
     }
     store.saveUsers(users);
     res.json({ avatar: user.avatar || null });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PUT /api/profile   body: { firstName, lastName, birthday }
+// Lets a user add or change their name and birthday (older accounts don't have them yet).
+router.put("/profile", (req, res, next) => {
+  try {
+    const users = store.getUsers();
+    const user = findUser(req, users);
+    if (!user) return res.status(401).json({ error: "Not logged in." });
+
+    const profile = cleanProfile(req.body || {});
+    if (profile.error) return res.status(400).json({ error: profile.error });
+
+    Object.assign(user, profile.value); // copies firstName, lastName and birthday onto the user
+    store.saveUsers(users);
+    res.json(profile.value);
   } catch (err) {
     next(err);
   }

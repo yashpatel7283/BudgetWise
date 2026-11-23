@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/glass.css" />
   <link rel="stylesheet" href="/scenes.css" />
   <link rel="stylesheet" href="/responsive.css" />
+  <link rel="stylesheet" href="/features.css" />
 </head>
 <body class="dash-body">
   <header class="site-header">
@@ -60,6 +61,26 @@
         <div class="stat"><span>Total expenses</span><strong id="stat-expense" class="neg">$0.00</strong></div>
       </div>
 
+      <div class="panel weather-panel" id="weather-box" data-state="none">
+        <div class="weather-top">
+          <span class="weather-icon" id="weather-icon" aria-hidden="true"></span>
+          <div>
+            <h2 id="weather-title">This month</h2>
+            <p class="muted" id="weather-text"></p>
+          </div>
+          <div class="streak">
+            <strong id="streak-count">0</strong>
+            <span id="streak-text">days on track in a row</span>
+          </div>
+        </div>
+        <div class="budget-track" aria-hidden="true"><div class="budget-fill" id="budget-bar"></div></div>
+        <form id="budget-form" class="budget-form">
+          <label for="budget-input">Monthly budget (CA$)</label>
+          <input id="budget-input" type="number" min="1" step="1" placeholder="e.g. 1500" />
+          <button type="submit" class="btn btn-light">Save budget</button>
+        </form>
+      </div>
+
       <div class="panel">
         <div class="list-head">
           <h2>Latest transactions</h2>
@@ -100,6 +121,19 @@
         <div id="colors-expense" class="color-editor" hidden></div>
         <div id="pie-expense" class="pie"></div>
       </div>
+      </div>
+      <div class="panel whatif-panel" id="whatif-box">
+        <h2>What if?</h2>
+        <p class="muted">Pick a category and drag the slider. This shows how much you would keep if you spent less on it this month.</p>
+        <div class="whatif-controls">
+          <label>Category <select id="whatif-category" aria-label="Category to cut"></select></label>
+          <label>Cut by <input id="whatif-cut" type="range" min="0" max="100" step="5" value="20" aria-label="Percent to cut" /> <output id="whatif-cut-label">20%</output></label>
+        </div>
+        <p id="whatif-text" class="whatif-text"></p>
+        <div class="stats whatif-stats">
+          <div class="stat"><span>You save this month</span><strong id="whatif-month">$0.00</strong></div>
+          <div class="stat"><span>You save in a year (if it repeats)</span><strong id="whatif-year">$0.00</strong></div>
+        </div>
       </div>
     </section>
 
@@ -189,6 +223,7 @@
   </div>
 
   <script src="/menu.js"></script>
+  <script src="/features.js"></script>
   <script src="/app.js"></script>
   <script src="/glass.js" defer></script>
   <script src="/scenes.js" defer></script>
