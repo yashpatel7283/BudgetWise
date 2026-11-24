@@ -10,8 +10,8 @@
 
 :root {
   /* every colour below is built from your own variables, so changing --primary in homepage.css still works */
-  --glass-fill: rgba(22, 28, 36, 0.66);
-  --glass-fill-strong: rgba(22, 28, 36, 0.72);
+  --glass-fill: rgba(26, 21, 36, 0.66);
+  --glass-fill-strong: rgba(26, 21, 36, 0.72);
   --glass-tint: color-mix(in srgb, var(--primary) 16%, transparent);
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-rim: rgba(255, 255, 255, 0.42);
@@ -34,7 +34,7 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(42vmax 42vmax at 10% 14%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 62%),
-    radial-gradient(36vmax 36vmax at 90% 26%, rgba(106, 123, 255, 0.26), transparent 62%),
+    radial-gradient(36vmax 36vmax at 90% 26%, color-mix(in srgb, var(--income) 18%, transparent), transparent 62%),
     radial-gradient(40vmax 40vmax at 62% 94%, color-mix(in srgb, var(--danger) 20%, transparent), transparent 62%);
   /* (It used to drift slowly. That repainted a screen-sized layer all the time, so it now stays still.) */
 }
@@ -186,3 +186,33 @@ input:focus, select:focus, textarea:focus {
    homepage.css has a second glow (body::before) that drifts forever. A screen-sized layer that never
    stops moving costs work on every frame, so it is stopped here (homepage.css itself is left unchanged). */
 body::before { animation: none; }
+
+/* ===== Frosted profile menu ===== */
+/* A blur can't see through a parent that is also blurred, so the header's own glass
+   moves onto a layer behind it (::before). That lets the menu blur the page properly. */
+.site-header {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-spot), var(--glass-sheen), var(--glass-tint), var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+}
+
+/* Thick frosted glass: light comes through, but the writing behind it doesn't */
+.menu {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    color-mix(in srgb, var(--white) 60%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
