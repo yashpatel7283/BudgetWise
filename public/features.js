@@ -81,36 +81,83 @@
   }
 
   // ----- 2. Spending streak -----
-  // A day is "on pace" if your spending so far this month is no more than the budget's share for those days.
-  // Example: budget $1,500 in a 30-day month, so by day 10 you may have spent up to $500.
-  // The streak counts back from today for as long as every day was on pace.
-  function drawStreak(budget) {
-    const now = today();
-    const spentOnDay = new Array(now.day + 1).fill(0);
-    thisMonth().forEach((t) => {
-      const day = Number(t.date.slice(8, 10));
-      if (t.type === "expense" && day <= now.day) spentOnDay[day] += t.cents;
+  // A day counts as "good" when your total spending for that month, up to and including that day,
+  // is no more than your monthly budget. Days with no entries still count.
+  // The streak starts on the date of your oldest transaction and breaks on the first day you go over budget.
+
+  function dayKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dateFromKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d, 12); // noon, so a daylight-saving change can't move the day
+  }
+
+  // Returns the current streak (days in a row, ending today) and the longest one ever.
+  function streakStats(budget) {
+    const spentOn = {}; // "2026-11-03" -> cents spent that day
+    transactions.forEach((t) => {
+      if (t.type === "expense") spentOn[t.date] = (spentOn[t.date] || 0) + t.cents;
     });
 
-    const onPace = [];
-    let running = 0;
-    for (let day = 1; day <= now.day; day++) {
-      running += spentOnDay[day];
-      onPace[day] = budget > 0 && running <= (budget * day) / now.daysInMonth;
-    }
+    const oldest = transactions.map((t) => t.date).sort()[0]; // dates are "YYYY-MM-DD", so text order = date order
+    const startKey = oldest;
+    if (!startKey || budget <= 0) return { current: 0, longest: 0 };
 
-    let streak = 0;
-    for (let day = now.day; day >= 1 && onPace[day]; day--) streak++;
+    const todayKey = dayKey(new Date());
+    const cursor = dateFromKey(startKey);
+    let monthKey = "";   // "2026-11", so we know when a new month starts
+    let monthSpent = 0;  // spending so far in the current month
+    let run = 0;
+    let longest = 0;
+
+    while (dayKey(cursor) <= todayKey) {
+      const key = dayKey(cursor);
+      if (key.slice(0, 7) !== monthKey) { monthKey = key.slice(0, 7); monthSpent = 0; } // new month, fresh budget
+      monthSpent += spentOn[key] || 0;
+
+      const good = monthSpent <= budget;
+      run = good ? run + 1 : 0; // going over budget resets the streak
+      longest = Math.max(longest, run);
+      cursor.setDate(cursor.getDate() + 1); // move to the next calendar day
+    }
+    return { current: run, longest };
+  }
+
+  function drawStreak(budget) {
+    const { current, longest } = streakStats(budget);
 
     let message;
-    if (budget <= 0) message = "Set a budget to start a streak";
-    else if (streak === 0) message = "Off pace today. Spend less to start a new streak";
-    else if (streak >= 30) message = "🏆 A whole month on track!";
-    else if (streak >= 7) message = "🔥 A week on track in a row!";
-    else message = "days on track in a row";
+    if (budget <= 0) message = "Save a budget to start a streak";
+    else if (current === 0) message = "Over budget this month. Your streak starts again next month.";
+    else if (current >= 30) message = "🏆 A whole month in a row!";
+    else message = "days in a row under budget";
 
-    setText("streak-count", streak);
+    setText("streak-count", current);
     setText("streak-text", message);
+    setText("streak-best", longest);
+    drawStreakWarning(budget);
+  }
+
+  // Red warning when this month's spending gets close to the budget (80% or more),
+  // so the user knows the next big purchase could break the streak.
+  const WARN_AT = 0.8;
+  function drawStreakWarning(budget) {
+    const box = $("streak-warning");
+    if (!box) return;
+    const spent = totals(thisMonth()).expense;
+
+    if (budget <= 0 || spent < budget * WARN_AT) {
+      box.hidden = true; // nothing to warn about
+      return;
+    }
+    if (spent > budget) {
+      box.textContent = `⚠️ You're ${dollars(spent - budget)} over budget this month, so your streak is broken. It starts again on the 1st.`;
+    } else {
+      const percent = Math.round((spent / budget) * 100);
+      box.textContent = `⚠️ You've used ${percent}% of your budget. Only ${dollars(budget - spent)} left before your streak breaks.`;
+    }
+    box.hidden = false;
   }
 
   // ----- 3. What if? -----
@@ -146,11 +193,12 @@
     // Budget: the one you saved, or this month's income if you haven't saved one
     const budget = readBudget() || month.income;
     drawWeather(month, budget);
-    drawStreak(budget);
+    drawStreak(readBudget()); // the streak only uses the budget you saved
     fillWhatIfCategories();
     updateWhatIf();
   }
   window.refreshFeatures = refreshAll;
+
 
   // ----- Listeners, set up once -----
   const budgetInput = $("budget-input");
