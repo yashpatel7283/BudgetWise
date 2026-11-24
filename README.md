@@ -4,7 +4,7 @@ A simple budgeting website. Visitors can read the public home page; registered u
 
 Course project for **SOEN 287 – Web Programming** (Fall 2026).
 
-Yash Patel (individual project)
+**Team:** [your name] (individual project)
 
 ## Tech stack
 
@@ -104,3 +104,14 @@ data/                      JSON files (created automatically, not committed)
 - Sessions are kept in memory, so restarting the server logs everyone out.
 - No limit on login attempts yet (rate limiting would be a next step).
 - JSON files suit a small number of users; a larger service would need a database.
+
+## Going live on Vercel
+
+BudgetWise stores its data in a PostgreSQL database (Neon), because Vercel can't save files.
+
+1. Create a free database at https://neon.tech and copy its connection string.
+2. Put `DATABASE_URL` and `SESSION_SECRET` in `.env` (see `.env.example`) and run `npm install`, then `npm start`.
+3. Optional: copy old accounts from `data/*.json` into the database with `node scripts/import-json.js`.
+4. On https://vercel.com, import the GitHub repository and add the same two variables under Settings, Environment Variables. Deploy.
+
+The tables (`users`, `transactions`, `session`) are created automatically on the first request.

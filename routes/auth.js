@@ -40,6 +40,11 @@ function cleanProfile(body) {
   return { value: { firstName, lastName, birthday } };
 }
 
+// Small helper for the routes below: the logged-in user, or null.
+async function findUser(req) {
+  return req.session.userId ? store.findUserById(req.session.userId) : null;
+}
+
 // POST /api/signup
 router.post("/signup", async (req, res, next) => {
   try {
@@ -71,19 +76,16 @@ router.post("/signup", async (req, res, next) => {
     const profile = cleanProfile(body);
     if (profile.error) return res.status(400).json({ error: profile.error });
 
-    // 3. Hash the password. We do this BEFORE reading the users file, so that
-    //    the read -> check -> save steps below have no "await" in between.
+    // 3. Make sure the username and email aren't already used.
+    const TAKEN = {
+      username: "That username is already taken.",
+      email: "An account with that email already exists.",
+    };
+    const taken = await store.findTaken(username, email);
+    if (taken) return res.status(409).json({ error: TAKEN[taken] });
+
+    // 4. Hash the password (bcrypt is slow on purpose, which makes guessing slow too).
     const passwordHash = await bcrypt.hash(password, 10);
-
-    // 4. Make sure the username and email aren't already used.
-    const users = store.getUsers();
-
-    if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-      return res.status(409).json({ error: "That username is already taken." });
-    }
-    if (users.some((u) => u.email === email)) {
-      return res.status(409).json({ error: "An account with that email already exists." });
-    }
 
     // 5. Save the new user. Only the HASH is stored, never the real password.
     const newUser = {
@@ -96,8 +98,9 @@ router.post("/signup", async (req, res, next) => {
       passwordHash: passwordHash,
       createdAt: new Date().toISOString(),
     };
-    users.push(newUser);
-    store.saveUsers(users);
+    // The database also refuses a duplicate, in case two people sign up at the same moment.
+    const saved = await store.createUser(newUser);
+    if (saved.taken) return res.status(409).json({ error: TAKEN[saved.taken] });
 
     // 6. Log the new user in right away (fresh session id), so signup
     //    takes them straight to the dashboard without a second login step.
@@ -129,10 +132,7 @@ router.post("/login", async (req, res, next) => {
     }
 
     // Find the account by email or username (case-insensitive).
-    const users = store.getUsers();
-    const user = users.find(
-      (u) => u.email === identifier || u.username.toLowerCase() === identifier
-    );
+    const user = await store.findUserByLogin(identifier);
 
     // Always run a password check, even if no user was found (see DUMMY_HASH above).
     const passwordOk = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
@@ -163,36 +163,38 @@ router.post("/logout", (req, res, next) => {
 });
 
 // GET /api/me  — who is logged in right now?
-router.get("/me", (req, res) => {
-  const userId = req.session.userId;
-  const user = userId ? store.getUsers().find((u) => u.id === userId) : null;
+router.get("/me", async (req, res, next) => {
+  try {
+    const userId = req.session.userId;
+    const user = userId ? await store.findUserById(userId) : null;
 
-  if (!user) {
-    return res.status(401).json({ error: "Not logged in." });
+    if (!user) {
+      return res.status(401).json({ error: "Not logged in." });
+    }
+    const custom = { expense: [], income: [], ...(user.customCategories || {}) };
+    res.json({
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName || "",   // older accounts were made before names existed, so these may be empty
+      lastName: user.lastName || "",
+      birthday: user.birthday || "",
+      createdAt: user.createdAt,
+      colors: user.colors || {},
+      avatar: user.avatar || null,
+      defaultCategories: DEFAULT_CATEGORIES,
+      customCategories: custom,
+      categories: { expense: allowedFor(user, "expense"), income: allowedFor(user, "income") },
+    });
+  } catch (err) {
+    next(err);
   }
-  const custom = { expense: [], income: [], ...(user.customCategories || {}) };
-  res.json({
-    username: user.username,
-    email: user.email,
-    firstName: user.firstName || "",   // older accounts were made before names existed, so these may be empty
-    lastName: user.lastName || "",
-    birthday: user.birthday || "",
-    createdAt: user.createdAt,
-    colors: user.colors || {},
-    avatar: user.avatar || null,
-    defaultCategories: DEFAULT_CATEGORIES,
-    customCategories: custom,
-    categories: { expense: allowedFor(user, "expense"), income: allowedFor(user, "income") },
-  });
 });
 
 // PUT /api/colors   body: { colors: { expense: { Food: "#aabbcc" }, income: { Salary: "#112233" } } }
 // Saves this user's chosen slice colours. Only known categories and #rrggbb colours are kept.
-router.put("/colors", (req, res, next) => {
+router.put("/colors", async (req, res, next) => {
   try {
-    if (!req.session.userId) return res.status(401).json({ error: "Not logged in." });
-
-    const user0 = store.getUsers().find((u) => u.id === req.session.userId);
+    const user0 = await findUser(req);
     if (!user0) return res.status(401).json({ error: "Not logged in." });
 
     const input = req.body && req.body.colors;
@@ -212,41 +214,28 @@ router.put("/colors", (req, res, next) => {
       }
     }
 
-    const users = store.getUsers();
-    const user = users.find((u) => u.id === req.session.userId); // only the logged-in user's record
-    if (!user) return res.status(401).json({ error: "Not logged in." });
-    user.colors = clean;
-    store.saveUsers(users);
+    await store.updateUser(user0.id, { colors: clean }); // only the logged-in user's record
     res.json({ colors: clean });
   } catch (err) {
     next(err);
   }
 });
 
-// Small helper for the routes below: the logged-in user, or null.
-function findUser(req, users) {
-  return req.session.userId ? users.find((u) => u.id === req.session.userId) : null;
-}
 
 // PUT /api/avatar   body: { avatar: "data:image/jpeg;base64,..." }  or { avatar: null } to remove it.
 // The browser shrinks the picture to a small JPEG first; here we check it is really that.
 const AVATAR_PATTERN = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]+={0,2}$/;
-router.put("/avatar", (req, res, next) => {
+router.put("/avatar", async (req, res, next) => {
   try {
-    const users = store.getUsers();
-    const user = findUser(req, users);
+    const user = await findUser(req);
     if (!user) return res.status(401).json({ error: "Not logged in." });
 
     const avatar = req.body ? req.body.avatar : undefined;
-    if (avatar === null) {
-      delete user.avatar;
-    } else if (typeof avatar === "string" && avatar.length <= 60000 && AVATAR_PATTERN.test(avatar)) {
-      user.avatar = avatar;
-    } else {
+    if (avatar !== null && !(typeof avatar === "string" && avatar.length <= 60000 && AVATAR_PATTERN.test(avatar))) {
       return res.status(400).json({ error: "Please choose a JPG or PNG picture." });
     }
-    store.saveUsers(users);
-    res.json({ avatar: user.avatar || null });
+    await store.updateUser(user.id, { avatar: avatar }); // null removes the picture
+    res.json({ avatar: avatar });
   } catch (err) {
     next(err);
   }
@@ -254,17 +243,15 @@ router.put("/avatar", (req, res, next) => {
 
 // PUT /api/profile   body: { firstName, lastName, birthday }
 // Lets a user add or change their name and birthday (older accounts don't have them yet).
-router.put("/profile", (req, res, next) => {
+router.put("/profile", async (req, res, next) => {
   try {
-    const users = store.getUsers();
-    const user = findUser(req, users);
+    const user = await findUser(req);
     if (!user) return res.status(401).json({ error: "Not logged in." });
 
     const profile = cleanProfile(req.body || {});
     if (profile.error) return res.status(400).json({ error: profile.error });
 
-    Object.assign(user, profile.value); // copies firstName, lastName and birthday onto the user
-    store.saveUsers(users);
+    await store.updateUser(user.id, profile.value); // firstName, lastName and birthday
     res.json(profile.value);
   } catch (err) {
     next(err);
@@ -274,8 +261,7 @@ router.put("/profile", (req, res, next) => {
 // PUT /api/password   body: { currentPassword, newPassword }
 router.put("/password", async (req, res, next) => {
   try {
-    const users = store.getUsers();
-    const user = findUser(req, users);
+    const user = await findUser(req);
     if (!user) return res.status(401).json({ error: "Not logged in." });
 
     const body = req.body || {};
@@ -290,12 +276,7 @@ router.put("/password", async (req, res, next) => {
     }
 
     const hash = await bcrypt.hash(next_, 10);
-    // Read the users again after the await, so we never overwrite someone else's change.
-    const fresh = store.getUsers();
-    const again = findUser(req, fresh);
-    if (!again) return res.status(401).json({ error: "Not logged in." });
-    again.passwordHash = hash;
-    store.saveUsers(fresh);
+    await store.updateUser(user.id, { passwordHash: hash }); // only this one column changes
     res.json({ message: "Password changed." });
   } catch (err) {
     next(err);
@@ -304,17 +285,16 @@ router.put("/password", async (req, res, next) => {
 
 // PUT /api/categories   body: { custom: { expense: ["Pets"], income: ["Freelance"] } }
 // Replaces this user's custom categories. The built-in ones can't be changed here.
-router.put("/categories", (req, res, next) => {
+router.put("/categories", async (req, res, next) => {
   try {
-    const users = store.getUsers();
-    const user = findUser(req, users);
+    const user = await findUser(req);
     if (!user) return res.status(401).json({ error: "Not logged in." });
 
     const result = cleanCustom(req.body && req.body.custom);
     if (result.error) return res.status(400).json({ error: result.error });
 
     user.customCategories = result.value;
-    store.saveUsers(users);
+    await store.updateUser(user.id, { customCategories: result.value });
     res.json({
       customCategories: result.value,
       categories: { expense: allowedFor(user, "expense"), income: allowedFor(user, "income") },

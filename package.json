@@ -8,13 +8,15 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "connect-pg-simple": "^9.0.1",
     "dotenv": "^16.4.5",
     "express": "^5.1.0",
-    "express-session": "^1.18.1"
+    "express-session": "^1.18.1",
+    "pg": "^8.11.3"
   },
   "license": "ISC"
 }

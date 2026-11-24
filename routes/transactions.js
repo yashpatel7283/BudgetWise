@@ -48,7 +48,7 @@ function clean(body, user) {
 
 // The logged-in user's record (needed to know their custom categories).
 function currentUser(req) {
-  return store.getUsers().find((u) => u.id === req.session.userId);
+  return store.findUserById(req.session.userId);
 }
 
 // Turn text into a safe CSV cell: quote it, and stop spreadsheets from running "=formulas".
@@ -58,11 +58,12 @@ function csvCell(value) {
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
+// Express 5 passes errors from async routes to the error handler in server.js by itself,
+// so a database problem gives a safe "Something went wrong" instead of a crash.
+
 // GET /api/transactions/export.csv — download this user's transactions as a spreadsheet file.
-router.get("/export.csv", (req, res) => {
-  const mine = store.getTransactions()
-    .filter((t) => t.userId === req.session.userId)
-    .sort((a, b) => a.date.localeCompare(b.date));
+router.get("/export.csv", async (req, res) => {
+  const mine = await store.listTransactions(req.session.userId); // already sorted by date
   const rows = [["Date", "Type", "Category", "Amount", "Note"].map(csvCell).join(",")];
   mine.forEach((t) => {
     rows.push([t.date, t.type, t.category, (t.cents / 100).toFixed(2), t.note].map(csvCell).join(","));
@@ -75,40 +76,30 @@ router.get("/export.csv", (req, res) => {
 });
 
 // Every lookup includes userId, so users can never reach each other's records.
-router.get("/", (req, res) => {
-  res.json(store.getTransactions().filter((t) => t.userId === req.session.userId));
+router.get("/", async (req, res) => {
+  res.json(await store.listTransactions(req.session.userId));
 });
 
-router.post("/", (req, res) => {
-  const result = clean(req.body, currentUser(req));
+router.post("/", async (req, res) => {
+  const result = clean(req.body, await currentUser(req));
   if (result.error) return res.status(400).json({ error: result.error });
 
-  const all = store.getTransactions();
-  const t = { id: crypto.randomUUID(), userId: req.session.userId, ...result.value };
-  all.push(t);
-  store.saveTransactions(all);
+  const t = await store.createTransaction({ id: crypto.randomUUID(), userId: req.session.userId, ...result.value });
   res.status(201).json(t);
 });
 
-router.put("/:id", (req, res) => {
-  const result = clean(req.body, currentUser(req));
+router.put("/:id", async (req, res) => {
+  const result = clean(req.body, await currentUser(req));
   if (result.error) return res.status(400).json({ error: result.error });
 
-  const all = store.getTransactions();
-  const t = all.find((x) => x.id === req.params.id && x.userId === req.session.userId);
+  const t = await store.updateTransaction(req.session.userId, req.params.id, result.value);
   if (!t) return res.status(404).json({ error: "Transaction not found." });
-
-  Object.assign(t, result.value);
-  store.saveTransactions(all);
   res.json(t);
 });
 
-router.delete("/:id", (req, res) => {
-  const all = store.getTransactions();
-  const keep = all.filter((x) => !(x.id === req.params.id && x.userId === req.session.userId));
-  if (keep.length === all.length) return res.status(404).json({ error: "Transaction not found." });
-
-  store.saveTransactions(keep);
+router.delete("/:id", async (req, res) => {
+  const deleted = await store.deleteTransaction(req.session.userId, req.params.id);
+  if (!deleted) return res.status(404).json({ error: "Transaction not found." });
   res.json({ message: "Deleted." });
 });
 
