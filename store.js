@@ -21,6 +21,10 @@ const pool = new Pool({
   max: 5, // a small site doesn't need many connections
 });
 
+// Neon closes connections that sit unused. Without this line, that "error" event would
+// crash the whole server; with it, the pool just opens a fresh connection next time.
+pool.on("error", (err) => console.error("Database connection closed:", err.message));
+
 // ---------- Tables ----------
 // Created the first time the server talks to the database. "IF NOT EXISTS" means
 // running this again later does nothing.

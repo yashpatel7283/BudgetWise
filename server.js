@@ -77,6 +77,9 @@ const PAGES = {
   dashboard: path.join(__dirname, "views", "dashboard.html"),
   settings: path.join(__dirname, "views", "settings.html"),
 };
+// The home page. On Vercel, express.static below is skipped, so "/" needs its own route.
+app.get("/", (req, res) => res.redirect("/HomePage.html"));
+
 app.get("/dashboard.html", requireAuth, (req, res) => res.sendFile(PAGES.dashboard));
 app.get("/settings.html", requireAuth, (req, res) => res.sendFile(PAGES.settings));
 
