@@ -103,10 +103,40 @@ function fillList(list, rows, emptyText) {
   rows.forEach((t, i) => list.appendChild(txRow(t, i)));
 }
 
+// ---------- Months ----------
+// Summary and Graphs only show the current month, so everything starts fresh on the 1st.
+// The Transactions page has a month picker so older months are still there.
+function monthKey(date) { // "2026-11"
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}
+function thisMonthKey() { return monthKey(new Date()); }
+function thisMonthTx() { return transactions.filter((t) => t.date.startsWith(thisMonthKey())); }
+
+// "2026-11" -> "November 2026"
+function monthName(key) {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+}
+
+// Fill the month picker: this month first, then every older month that has transactions, then "All months".
+function fillFilterMonths() {
+  const select = $("filter-month");
+  if (!select) return;
+  const before = select.value || thisMonthKey();
+  const months = new Set(transactions.map((t) => t.date.slice(0, 7)));
+  months.add(thisMonthKey());
+  const sorted = Array.from(months).sort().reverse(); // newest first
+  select.innerHTML = "";
+  sorted.forEach((key) => select.add(new Option(key === thisMonthKey() ? "This month" : monthName(key), key)));
+  select.add(new Option("All months", "all"));
+  select.value = sorted.includes(before) || before === "all" ? before : thisMonthKey();
+}
+
 function render() {
-  // Totals for everything (only the Summary page has these boxes)
-  const income = transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.cents, 0);
-  const expense = transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.cents, 0);
+  // Totals for this month only (only the Summary page has these boxes)
+  const month = thisMonthTx();
+  const income = month.filter((t) => t.type === "income").reduce((s, t) => s + t.cents, 0);
+  const expense = month.filter((t) => t.type === "expense").reduce((s, t) => s + t.cents, 0);
   setText("stat-balance", money(income - expense));
   setText("stat-income", money(income));
   setText("stat-expense", money(expense));
@@ -114,17 +144,22 @@ function render() {
 
   const newestFirst = transactions.slice().sort((a, b) => b.date.localeCompare(a.date));
 
-  // Summary page: the five latest transactions
-  if ($("recent-list")) fillList($("recent-list"), newestFirst.slice(0, 5), "No transactions yet. Press + to add one.");
+  // Summary page: the five latest transactions of this month
+  const monthNewestFirst = newestFirst.filter((t) => t.date.startsWith(thisMonthKey()));
+  if ($("recent-list")) fillList($("recent-list"), monthNewestFirst.slice(0, 5), "Nothing this month yet. Press + to add one.");
 
   // Transactions page: the full list with live filtering
   if ($("tx-list")) {
     const type = $("filter-type").value;
     const cat = $("filter-category").value;
-    const shown = newestFirst.filter((t) => (type === "all" || t.type === type) && (cat === "all" || t.category === cat));
+    const pickedMonth = $("filter-month") ? $("filter-month").value : "all";
+    const shown = newestFirst.filter((t) =>
+      (pickedMonth === "all" || t.date.startsWith(pickedMonth)) &&
+      (type === "all" || t.type === type) &&
+      (cat === "all" || t.category === cat));
     const net = shown.reduce((s, t) => s + (t.type === "income" ? t.cents : -t.cents), 0);
     setText("filter-summary", `Showing ${shown.length} of ${transactions.length} \u00b7 net ${money(net)}`);
-    fillList($("tx-list"), shown, "No transactions yet.");
+    fillList($("tx-list"), shown, "No transactions for this choice.");
   }
 
   // Graphs page: the two pies
@@ -148,7 +183,8 @@ function svgEl(name, attrs, text) {
 
 // Default slice colours. A category always gets the same colour (its position in the CATEGORIES list)
 // unless the user picked their own.
-const PALETTE = ["#5aa9e6", "#f0907a", "#f2c46b", "#7fd1b9", "#b39ddb", "#8fb8de", "#e59866", "#6f8fc4", "#d7a1b5", "#9aa7b2"];
+// Violet dusk slice colours. Teal and rose are left out so a slice never looks like "income" or "expense".
+const PALETTE = ["#a78bfa", "#60a5fa", "#f0abfc", "#fbbf24", "#fdba74", "#c4b5fd", "#93c5fd", "#f9a8d4", "#a5b4fc", "#94a3b8"];
 let colorChoices = { expense: {}, income: {} }; // the user's own colours, saved on the server
 function colorFor(type, category) {
   if (colorChoices[type] && colorChoices[type][category]) return colorChoices[type][category]; // user's choice wins
@@ -169,14 +205,14 @@ function drawPie(boxId, type) {
 
   // Add up the money for each category of this type.
   const totals = {};
-  transactions.filter((t) => t.type === type).forEach((t) => {
+  thisMonthTx().filter((t) => t.type === type).forEach((t) => { // this month only
     totals[t.category] = (totals[t.category] || 0) + t.cents;
   });
   const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]); // biggest slice first
   const sum = entries.reduce((s, [, cents]) => s + cents, 0);
 
   if (sum === 0) {
-    box.innerHTML = '<p class="muted">No ' + (type === "income" ? "income" : "expenses") + " yet.</p>";
+    box.innerHTML = '<p class="muted">No ' + (type === "income" ? "income" : "expenses") + " this month yet.</p>";
     return;
   }
 
@@ -205,7 +241,7 @@ function drawPie(boxId, type) {
       });
       angle = end;
     }
-    slice.setAttribute("stroke", "#141a22"); // same colour as the card, so slices look separated
+    slice.setAttribute("stroke", "#1a1524"); // same colour as the card, so slices look separated
     slice.setAttribute("stroke-width", "2");
     slice.appendChild(tip); // the hover tooltip
     svg.appendChild(slice);
@@ -359,6 +395,7 @@ if ($("tx-form")) {
     if (editingId) transactions = transactions.map((t) => (t.id === editingId ? result.body : t));
     else transactions.push(result.body);
     closeForm(); // hides the pop-up and clears the form
+    fillFilterMonths(); // a new month may have appeared in the picker
     render();
   });
 
@@ -372,7 +409,18 @@ if ($("tx-form")) {
 if ($("filter-type")) {
   $("filter-type").addEventListener("change", () => { fillFilterCategories(); render(); });
   $("filter-category").addEventListener("change", render);
+  if ($("filter-month")) $("filter-month").addEventListener("change", render);
 }
+
+// If the page stays open past midnight on the last day of the month, start the new month by itself.
+let shownMonth = thisMonthKey();
+setInterval(() => {
+  if (thisMonthKey() !== shownMonth) {
+    shownMonth = thisMonthKey();
+    fillFilterMonths();
+    render();
+  }
+}, 60 * 1000); // check once a minute
 
 // ---------- Tabs: light up the tab of the section you are looking at ----------
 // (Clicking a tab scrolls to its section by itself, because the tab is a link to "#graphs" etc.)
@@ -427,6 +475,7 @@ async function init() {
   buildColorEditor("expense");
   const list = await api("GET", "/api/transactions");
   if (list.ok) transactions = list.body;
+  fillFilterMonths();
   render();
   handleHash();
 }

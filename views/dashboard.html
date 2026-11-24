@@ -56,9 +56,9 @@
       <h1 class="page-title">Summary</h1>
 
       <div class="stats">
-        <div class="stat"><span>Remaining balance</span><strong id="stat-balance">$0.00</strong></div>
-        <div class="stat"><span>Total income</span><strong id="stat-income" class="pos">$0.00</strong></div>
-        <div class="stat"><span>Total expenses</span><strong id="stat-expense" class="neg">$0.00</strong></div>
+        <div class="stat"><span>Left this month</span><strong id="stat-balance">$0.00</strong></div>
+        <div class="stat"><span>Income this month</span><strong id="stat-income" class="pos">$0.00</strong></div>
+        <div class="stat"><span>Expenses this month</span><strong id="stat-expense" class="neg">$0.00</strong></div>
       </div>
 
       <div class="panel weather-panel" id="weather-box" data-state="none">
@@ -71,8 +71,10 @@
           <div class="streak">
             <strong id="streak-count">0</strong>
             <span id="streak-text">days on track in a row</span>
+            <p class="streak-best">Longest: <strong id="streak-best">0</strong> days</p>
           </div>
         </div>
+        <p class="streak-warning" id="streak-warning" role="alert" hidden></p>
         <div class="budget-track" aria-hidden="true"><div class="budget-fill" id="budget-bar"></div></div>
         <form id="budget-form" class="budget-form">
           <label for="budget-input">Monthly budget (CA$)</label>
@@ -83,17 +85,26 @@
 
       <div class="panel">
         <div class="list-head">
-          <h2>Latest transactions</h2>
+          <h2>Latest this month</h2>
           <a class="link-btn" href="#transactions">See all &rarr;</a>
         </div>
         <ol id="recent-list" class="tx-list"></ol>
       </div>
 
-      <div class="panel">
-        <h2>Your account</h2>
+      <div class="panel account-panel">
+        <div class="account-head">
+          <span class="avatar avatar-lg" id="acc-avatar" aria-hidden="true"></span>
+          <div class="account-who">
+            <h2 id="acc-fullname">Your account</h2>
+            <p class="muted">@<span id="acc-username"></span></p>
+          </div>
+          <a class="link-btn" href="/settings.html#profile">Edit profile &rarr;</a>
+        </div>
+        <p id="acc-bday-msg" class="bday-msg" hidden></p>
+        <p id="acc-missing" class="muted" hidden>Add your name and birthday in <a href="/settings.html#profile">Settings</a>.</p>
         <dl class="account-grid">
-          <div><dt>Username</dt><dd id="acc-username"></dd></div>
           <div><dt>Email</dt><dd id="acc-email"></dd></div>
+          <div><dt>Birthday</dt><dd id="acc-birthday">&mdash;</dd></div>
           <div><dt>Member since</dt><dd id="acc-since"></dd></div>
           <div><dt>Transactions</dt><dd id="acc-count">0</dd></div>
         </dl>
@@ -107,7 +118,7 @@
       <div class="pies">
       <div class="panel">
         <div class="list-head">
-          <h2>Income by category</h2>
+          <h2>Income by category (this month)</h2>
           <button type="button" class="link-btn" id="colors-btn-income">Colours</button>
         </div>
         <div id="colors-income" class="color-editor" hidden></div>
@@ -115,7 +126,7 @@
       </div>
       <div class="panel">
         <div class="list-head">
-          <h2>Expenses by category</h2>
+          <h2>Expenses by category (this month)</h2>
           <button type="button" class="link-btn" id="colors-btn-expense">Colours</button>
         </div>
         <div id="colors-expense" class="color-editor" hidden></div>
@@ -142,8 +153,9 @@
       <h2 class="page-title">Transactions</h2>
       <div class="panel">
         <div class="list-head">
-          <h2>All transactions</h2>
+          <h2>Your transactions</h2>
           <div class="filters">
+            <select id="filter-month" aria-label="Filter by month"></select>
             <select id="filter-type" aria-label="Filter by type">
               <option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option>
             </select>
@@ -224,6 +236,7 @@
 
   <script src="/menu.js"></script>
   <script src="/features.js"></script>
+  <script src="/account.js" defer></script>
   <script src="/app.js"></script>
   <script src="/glass.js" defer></script>
   <script src="/scenes.js" defer></script>
