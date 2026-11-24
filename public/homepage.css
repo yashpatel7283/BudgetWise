@@ -1,22 +1,23 @@
 /* ===========================
    Variables & Reset
    =========================== */
-/* Dark theme. Palette: navy #1F3A5F, sky blue #5AA9E6, pale teal #EAF4F4, charcoal #222831. */
+/* Dark theme "Violet dusk". Palette: violet #A78BFA, deep plum #2A1F45, teal #5EEAD4 (income), rose #FB7185 (expenses). */
 :root {
   color-scheme: dark;       /* dark date pickers, dropdowns and scrollbars */
-  --navy: #1f3a5f;          /* header, footer band, balance card */
-  --primary: #5aa9e6;       /* sky blue: buttons, links, income */
-  --primary-dark: #7fbdf0;  /* hover (lighter, because the page is dark) */
-  --on-primary: #222831;    /* text on top of sky blue */
-  --accent: #5aa9e6;        /* the + button */
-  --danger: #f0907a;        /* coral: expenses (readable on dark) */
-  --dark: #eaf4f4;          /* main text (pale teal-white) */
-  --gray: #9db0bd;          /* muted text */
-  --light: #0a0c0f;         /* page background (near-black), and sunken inputs */
-  --white: #141a22;         /* cards and panels (a little lighter than the page) */
-  --border: #232c38;
+  --navy: #2a1f45;          /* deep plum: header, footer band, balance card */
+  --primary: #a78bfa;       /* violet: buttons, links, accent */
+  --primary-dark: #c4b5fd;  /* hover (lighter, because the page is dark) */
+  --on-primary: #160d2b;    /* text on top of violet */
+  --accent: #a78bfa;        /* the + button */
+  --income: #5eead4;        /* teal: income amounts */
+  --danger: #fb7185;        /* rose: expenses (readable on dark) */
+  --dark: #efeaf7;          /* main text (lavender-white) */
+  --gray: #a99cbf;          /* muted text */
+  --light: #0e0b14;         /* page background (near-black), and sunken inputs */
+  --white: #1a1524;         /* cards and panels (a little lighter than the page) */
+  --border: #2c2440;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 24px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(90, 169, 230, 0.28), 0 0 34px rgba(90, 169, 230, 0.12);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 24px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(167, 139, 250, 0.28), 0 0 34px rgba(167, 139, 250, 0.12);
 
   --font-head: "Fraunces", Georgia, serif;
   --font-body: "Inter", sans-serif;
@@ -84,7 +85,7 @@ ul, ol {
 }
 
 .btn-primary:hover {
-  box-shadow: 0 6px 16px rgba(90, 169, 230, 0.3);
+  box-shadow: 0 6px 16px rgba(167, 139, 250, 0.3);
 }
 
 .btn-ghost {
@@ -267,7 +268,7 @@ ul, ol {
 }
 
 .dot-in {
-  background: var(--primary);
+  background: var(--income);
 }
 
 .dot-out {
@@ -524,7 +525,7 @@ ul, ol {
   outline: none;
   border-color: var(--primary);
   background: var(--white);
-  box-shadow: 0 0 0 3px rgba(90, 169, 230, 0.15);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
 }
 
 .auth-card .btn {
@@ -538,8 +539,8 @@ ul, ol {
   margin: 0 0 14px 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(240, 144, 122, 0.14);
-  color: #f6b3a3;
+  background: rgba(251, 113, 133, 0.14);
+  color: #fda4af;
   font-size: 0.88rem;
 }
 
@@ -570,7 +571,7 @@ ul, ol {
 .stat:nth-child(n+2) { background: var(--white); color: var(--dark); border: 1px solid var(--border); }
 .stat span { font-size: 0.8rem; opacity: 0.85; }
 .stat strong { font-family: var(--font-head); font-size: 1.5rem; }
-.pos { color: var(--primary); }
+.pos { color: var(--income); }
 .neg { color: var(--danger); }
 .panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
 .panel h2 { font-size: 1.15rem; margin-bottom: 14px; }
@@ -581,7 +582,7 @@ ul, ol {
   width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--light); font-family: var(--font-body); font-size: 0.9rem; color: var(--dark);
 }
-.tx-form input:focus, .tx-form select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(90, 169, 230,.15); }
+.tx-form input:focus, .tx-form select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(167, 139, 250, .15); }
 .tx-actions { display: flex; gap: 10px; }
 .tx-actions .btn { cursor: pointer; font-family: var(--font-body); background-clip: padding-box; }
 .tx-actions .btn-primary { background: var(--primary); }
@@ -626,12 +627,12 @@ ul, ol {
 .chart svg { width: 100%; height: auto; display: block; }
 .chart-grid { stroke: var(--border); stroke-width: 1; }
 .chart-label { font-family: var(--font-body); font-size: 12px; fill: var(--gray); }
-.chart-bar-income { fill: var(--primary); }
+.chart-bar-income { fill: var(--income); }
 .chart-bar-expense { fill: var(--danger); }
 .legend { display: flex; gap: 16px; font-size: 0.85rem; color: var(--gray); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
-.swatch-income { background: var(--primary); }
+.swatch-income { background: var(--income); }
 .swatch-expense { background: var(--danger); }
 
 /* Floating "+" button and pop-up form */
@@ -640,13 +641,13 @@ ul, ol {
   width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: var(--on-primary);
   font-size: 2rem; line-height: 1; font-family: var(--font-body);
-  box-shadow: 0 6px 18px rgba(90, 169, 230, 0.45);
+  box-shadow: 0 6px 18px rgba(167, 139, 250, 0.45);
 }
 .fab:hover { background: var(--primary-dark); }
 .fab:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .modal {
   position: fixed; inset: 0; z-index: 100; padding: 16px;
-  background: rgba(10, 14, 20, 0.72);
+  background: rgba(14, 11, 20, 0.72);
   display: flex; align-items: center; justify-content: center;
 }
 .modal-card {
@@ -679,7 +680,7 @@ ul, ol {
 .user-menu { position: relative; }
 .menu-btn { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); cursor: pointer; font-family: var(--font-body); font-size: 0.95rem; color: var(--dark); }
 .menu-btn:hover { border-color: var(--primary); }
-.menu-btn:focus-visible { outline: 3px solid rgba(90, 169, 230,.35); outline-offset: 2px; }
+.menu-btn:focus-visible { outline: 3px solid rgba(167, 139, 250, .35); outline-offset: 2px; }
 .menu-name { font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .caret { font-size: 0.75rem; color: var(--gray); }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; flex: 0 0 auto; }
@@ -711,7 +712,7 @@ ul, ol {
 .stack-form { display: flex; flex-direction: column; gap: 6px; max-width: 380px; }
 .stack-form label { font-size: 0.8rem; font-weight: 600; margin-top: 6px; }
 .stack-form .btn { align-self: flex-start; margin-top: 10px; }
-.inline-form input:focus, .stack-form input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(90, 169, 230,.15); }
+.inline-form input:focus, .stack-form input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(167, 139, 250, .15); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 700px) { .cat-cols { grid-template-columns: minmax(0, 1fr); } }
 
@@ -735,8 +736,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(40vmax circle at 12% 8%, rgba(31, 58, 95, 0.55), transparent 60%),
-    radial-gradient(35vmax circle at 88% 85%, rgba(90, 169, 230, 0.12), transparent 60%);
+    radial-gradient(40vmax circle at 12% 8%, rgba(42, 31, 69, 0.55), transparent 60%),
+    radial-gradient(35vmax circle at 88% 85%, rgba(167, 139, 250, 0.12), transparent 60%);
   animation: drift 26s ease-in-out infinite alternate;
 }
 
@@ -751,7 +752,7 @@ body::before {
   margin: 12px auto 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
-  background: rgba(31, 58, 95, 0.78);
+  background: rgba(42, 31, 69, 0.78);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
@@ -767,19 +768,19 @@ body::before {
   border: 1px solid var(--border);
 }
 .feature-card { background: var(--white); }
-.feature-icon { background: rgba(90, 169, 230, 0.14); }
+.feature-icon { background: rgba(167, 139, 250, 0.14); }
 .panel, .stat, .hero-card, .feature-card, .step {
   transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
 }
 .panel:hover, .stat:hover, .hero-card:hover, .feature-card:hover, .step:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
-  border-color: rgba(90, 169, 230, 0.35);
+  border-color: rgba(167, 139, 250, 0.35);
 }
 
 /* The call-to-action band becomes a floating card too */
 .cta-band {
-  background: linear-gradient(135deg, var(--navy), #162c49);
+  background: linear-gradient(135deg, var(--navy), #1e1535);
   width: calc(100% - 32px);
   max-width: var(--max-width);
   margin: 0 auto 56px;
@@ -793,7 +794,7 @@ body::before {
 .btn { transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0); }
-.btn-primary:hover { box-shadow: 0 8px 24px rgba(90, 169, 230, 0.35); }
+.btn-primary:hover { box-shadow: 0 8px 24px rgba(167, 139, 250, 0.35); }
 a { transition: color 0.2s ease; }
 input, select { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 .link-btn { transition: opacity 0.2s ease; }
@@ -803,7 +804,7 @@ input, select { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 .menu a, .menu button { transition: background-color 0.15s ease; }
 .menu a:hover, .menu button:hover, .menu a:focus-visible, .menu button:focus-visible { background: rgba(255, 255, 255, 0.07); }
 .menu-btn { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-.menu-btn:hover { box-shadow: 0 0 0 3px rgba(90, 169, 230, 0.18); }
+.menu-btn:hover { box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.18); }
 
 /* Pie slices lift a little when you point at them */
 .pie svg path, .pie svg circle {
@@ -815,7 +816,7 @@ input, select { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 
 /* The + button gently bobs, and grows when you hover */
 .fab { animation: bob 4.5s ease-in-out infinite; transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
-.fab:hover { animation: none; transform: translateY(-3px) scale(1.08); box-shadow: 0 10px 28px rgba(90, 169, 230, 0.6); }
+.fab:hover { animation: none; transform: translateY(-3px) scale(1.08); box-shadow: 0 10px 28px rgba(167, 139, 250, 0.6); }
 
 /* The sample card on the home page floats */
 .hero-card { animation: rise 0.9s ease 0.2s backwards, float 7s ease-in-out 1.2s infinite; }

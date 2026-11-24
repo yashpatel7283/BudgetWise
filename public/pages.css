@@ -59,7 +59,7 @@ a.fab { display: flex; align-items: center; justify-content: center; text-decora
   min-height: 44px; padding: 0 20px 0 14px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 1rem; font-weight: 700; letter-spacing: 0.01em; text-decoration: none;
-  color: #0b1118; cursor: pointer;
+  color: var(--on-primary); cursor: pointer;
   background: var(--primary); border: 1px solid transparent;
 }
 .header-add .plus { font-size: 1.9rem; line-height: 1; font-weight: 700; margin-top: -2px; }
